@@ -1,0 +1,22 @@
+# Configuración para Fly.io. El edge de Fly termina TLS en :443 y reenvía
+# como TCP plano al internal_port (donde escucha el backend en WS). La app
+# se conecta a wss://<app>.fly.dev:443 y llega limpia.
+app = "nexar-vpn-backend"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8765          # coincide con el PORT por defecto del backend
+  force_https = true            # el edge habla TLS; el origen va en claro
+  auto_stop_machines = false    # un backend de VPN debe quedar siempre arriba
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+  # No hay ruta HTTP "normal"; usamos un TCP check implícito (puerto abierto).
+  [http_service.checks.tcp]

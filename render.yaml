@@ -1,0 +1,18 @@
+# Blueprint de Render: conectás tu repo de GitHub y Render configura esto solo.
+# Render construye el Dockerfile, inyecta PORT=8765 y enruta HTTPS(:443) -> 8765.
+# La app se conecta a  wss://<tu-servicio>.onrender.com:443
+services:
+  - type: web
+    name: nexar-vpn-backend
+    runtime: docker
+    plan: free                 #免费 tier duerme tras 15 min idle; para uso real subí a "starter"
+    region: oregon
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: PORT
+        value: "8765"
+    autoDeploy: true
+    # Sin healthCheckPath a propósito: el backend responde 426 (Upgrade Required)
+    # a un GET normal, lo que confundiría a un checker HTTP. Render marca el
+    # servicio "live" cuando el contenedor arranca, que es lo que queremos.
